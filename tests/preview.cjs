@@ -19,7 +19,7 @@ const {pathToFileURL} = require('node:url');
     const page = await browser.newPage({viewport: {width:390,height:820}});
     await page.goto(pathToFileURL(path.join(packet,'review.html')).href);
     assert.equal(await page.locator('h1').innerText(),'等待人工确认');
-    assert.equal(await page.locator('li').count(),3);
+    assert.equal(await page.locator('section').filter({hasText:'静态引用'}).locator('li').count(),3);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if (process.env.PREVIEW_PNG) await page.screenshot({path:process.env.PREVIEW_PNG});
     server = spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1','--directory',path.join(packet,'preview')]);

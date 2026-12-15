@@ -1,0 +1,11 @@
+body{margin:0;color:#192955;background:#f5f4ef;font:18px/1.7 system-ui}
+header,main{max-width:720px;width:88%;margin:auto}
+header{display:flex;align-items:center;gap:10px;padding:18px 0;border-bottom:1px solid #bcc2cd}
+small{margin-left:auto;font-size:12px}
+main{padding:7vh 0;background:url("/assets/mark.svg") no-repeat right 7vh / 56px}
+h1{font-size:clamp(38px,7vw,78px);line-height:1.15;margin:24px 0;letter-spacing:-.04em}
+main p:first-child{font-size:14px;padding-right:58px;font-weight:600}
+ol{list-style:none;padding:0}
+li{padding:12px 0;border-bottom:1px solid #bcc2cd}
+li:target{background:#f8db95}
+a{display:inline-block;border-radius:100px;background:#192955;color:white;text-decoration:none;padding:12px 22px;margin-top:16px}

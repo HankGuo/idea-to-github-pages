@@ -112,6 +112,12 @@ description: |
 
 ---
 
+## 独立的离线交付选项
+
+如果用户已有可信的静态成品而不是要重做设计，可以从检查开始。默认严格模式；根路径是否都属于当前站点须先弄清楚。明确它们都应跟随网站移动时，才用 `python3 scripts/pages.py SITE --project REPO --portable --out REVIEW` 生成可移植副本。已有上一版 v2 清单，可加 `--compare PRIOR/manifest.json`，告知新增、删除和需复测的页面；用户有体积预算时才设 `--page-kib N`。
+
+解释实际改写、公开文件和风险，先请对方检查可信成品。如果只需要交付离线 ZIP，确认核对过的完整版本指纹后，用 `python3 scripts/bundle.py REVIEW --expect FINGERPRINT --out SITE.zip`。版本变化就重新预检，不能自动取新指纹绕过核对。不要把完整工作目录、审阅报告、原始素材或历史清单一起发出。打包不等于授权公开或上线。
+
 ## 阶段 5：离线检查，再确认公开范围
 
 1. 把成品放进独立的站点目录，默认使用相对路径。请不要在站点中保存凭据、对话或私人原件。以计划中的项目名运行仓库的 `python3 scripts/pages.py SITE --project REPO --out REVIEW`，REVIEW 必须是站点外的新目录。检查报告和文件清单只留在本机。
