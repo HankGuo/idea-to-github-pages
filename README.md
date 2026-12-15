@@ -26,9 +26,31 @@
 帮我做一个网页
 ```
 
-助手会像朋友聊天一样问你几个问题，然后自动帮你做好页面、变成一个链接发给你。全程不需要任何技术知识。
+助手会像朋友聊天一样问你几个问题，生成页面，先让你检查哪些内容会公开。确认目标和可见范围后，再使用 GitHub 的授权流程发布。
 
 ---
+
+## 发布前先排查「本地能开，发出去却白屏」
+
+**Offline project-site preflight** · Python 3.9+ · 标准库 · 不用登录。仅针对 `https://OWNER.github.io/REPO/` 形态的纯静态项目站。以下假定当前目录有 `site/index.html`：
+
+```bash
+python3 scripts/pages.py site --project tea --json
+python3 scripts/pages.py site --project tea --out review-01
+# 打开 review-01/review.html。状态为 review 时再运行：
+python3 -m http.server 8080 --bind 127.0.0.1 --directory review-01/preview
+# 访问 http://127.0.0.1:8080/tea/
+```
+
+例如 `/logo.png` 会跳出 `/tea/`；即使开发机大小写不敏感，`Logo.png` 也不等于 `logo.png`。报告把原文件、出错引用和修复建议排在一起。原站不变，只复制入口可达的文件，清单附大小和 SHA-256；未引用的草稿不会跟着复制。报告不是安全证明，必须核对已选内容。
+
+- 退出码 0：待检查（review），不是已上线；1：有问题（blocked），不生成预览目录；2：参数或文件错误。输出目录必须新建且在站点以外，失败后使用新目录。
+- 解析 HTML、常用 CSS url/import、图片 srcset 和页面 id。链接到本地目录请以斜杠结尾。默认不允许依赖外部资源；确认后可用 `--host cdn.example.org` 仅允许该 HTTPS 域名。普通外链只列出域名，不请求。JS 动态导入等未被静态发现的资源可用 `--include app/extra.js`。两参数都可重复。
+- 只适合小型手写页面。最多 500 个文件、合计 32 MiB、每个 HTML/CSS 1 MiB、10,000 个引用，最多显示 100 个问题。拒绝软链接、隐藏目录、base 标签和非白名单格式；CSS 为常用语法子集，非完整浏览器解析器。不验证脚本执行、表单、SVG 内部链接、动态依赖、外链、隐私数据或发布状态。只在可信内容上预览。
+- 只准备 `review-01/preview/tea/` 内的文件，**不要公开报告、清单或原始工作目录**。下一步见[发布说明](references/github-pages-deploy.md)。
+- 测试：`python3 -m unittest discover -s tests -v`。可选浏览器流程：配置 Playwright 和 Chromium 后执行 `node tests/preview.cjs`（可设置 CHROMIUM 路径）。测试不连接远端、不建仓、不上线。
+
+设计依据：[项目站根路径问题](https://github.com/orgs/community/discussions/188844)、[GitHub 大小写及入口规则](https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites)、[GitLab Pages 对相对链接和尾斜杠的说明](https://docs.gitlab.com/user/project/pages/introduction/)。以本地项目路径复现，而不是仅确认主页状态码。
 
 ## 效果演示
 
@@ -52,6 +74,8 @@
 
 ```
 idea-to-github-pages/
+├── scripts/pages.py            # 本地项目路径预检与预览包
+├── tests/                      # Python 和浏览器验收
 ├── SKILL.md                    # Skill 主流程
 ├── README.md                   # 本文件
 ├── assets/

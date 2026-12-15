@@ -1,101 +1,24 @@
-# GitHub Pages 部署参考
+# 从本地预览到 GitHub Pages 项目站
 
-## 前置条件
+## 1. 无需账号：先预演真实路径
 
-1. GitHub 账号已注册
-2. 本地已安装 `gh` CLI 并已登录 (`gh auth login`)
-3. 项目文件已就绪（HTML + CSS + JS + 资源文件）
-
-## 部署流程
-
-### 步骤 1：检查 GitHub 认证状态
+在 Skill 根目录运行（Python 3.9+，示例项目名为 tea）。不要把报告放在站点目录下。
 
 ```bash
-gh auth status
+python3 scripts/pages.py site --project tea --out review-01
+python3 -m http.server 8080 --bind 127.0.0.1 --directory review-01/preview
 ```
 
-如果未登录，引导用户执行 `gh auth login`。
+打开本地报告 `review-01/review.html`。第二条命令仅适用于第一条成功的情况。访问 http://127.0.0.1:8080/tea/ 预览可信站点，按 Ctrl+C 停止。测试窄屏、主要操作、脚本动态加载和外部请求。查看 `manifest.json` 并检查文件内容，特别是联系方式、图片元数据、第三方脚本和演示数据。只复制 `review-01/preview/tea/` 内的明确允许的内容；报告本身不会隐藏路径。脚本不运行 JS，不测试表单或运行时依赖。
 
-### 步骤 2：收集必要信息
+## 2. 区分本地成品和公开发布
 
-需要确认以下信息：
-- **GitHub 用户名**：从 `gh auth status` 或 `git config github.user` 获取
-- **仓库名**：如果没有现有仓库，创建新仓库。命名建议：`<project-name>` 或 `<project-name>-pages`
-- **仓库可见性**：公开（public）——GitHub Pages 免费方案要求公开仓库
+确认账号、仓库、来源分支、站点范围、公开文件和用户授权。GitHub Pages 仅提供静态托管，先查看[使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)。在受支持的方案上仓库即使私有，站点也可能公开。未经允许不得创建公开仓库、替换远端或修改现有项目的发布源。
 
-### 步骤 3：初始化 Git 仓库并推送
+若用户决定发布，可以用 [GitHub 网页入口](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)，或已安装的 [GitHub CLI](https://cli.github.com/manual/gh_auth_login)。用户在自己设备上完成 `gh auth login --web --hostname github.com`，不必发令牌、密码或授权码。不要自动提权、安装软件或在对话中要求敏感信息。
 
-如果目录还不是 Git 仓库：
-```bash
-cd <project-dir>
-git init
-git add .
-git commit -m "Initial commit"
-```
+## 3. 确认后执行
 
-添加 remote 并推送：
-```bash
-git remote add origin https://github.com/<username>/<repo-name>.git
-git branch -M main
-git push -u origin main
-```
+新项目：在确认的账号下创建选定可见性的空仓库，确认其网页地址和默认分支。将审核过的文件按原路径上传到该分支根目录，确保根下直接是 index.html，而不是多一层 tea/。对于无需 Jekyll 的纯静态项目，可按平台说明添加空的 `.nojekyll`，避免下划线资源被跳过。Settings → Pages → Deploy from a branch 中选实际分支和根目录。已有项目：先核对现有远端、构建方式、CNAME 和差异，只更新同一来源中获准修改的文件，不强推、不删旧域名或改动其他目录。
 
-如果 remote 已存在但指向其他仓库：
-```bash
-git remote set-url origin https://github.com/<username>/<repo-name>.git
-git push -u origin main
-```
-
-### 步骤 4：创建 GitHub 仓库（如需要）
-
-```bash
-gh repo create <repo-name> --public --source=. --remote=origin --push
-```
-
-参数说明：
-- `--public`：公开仓库（Pages 免费方案要求）
-- `--source=.`：使用当前目录作为源
-- `--remote=origin`：设置 origin remote
-- `--push`：自动推送
-
-### 步骤 5：开启 GitHub Pages
-
-方式 A — 使用 gh CLI：
-```bash
-gh api repos/<username>/<repo-name>/pages -X POST -f "source[branch]=main" -f "source[path]=/"
-```
-
-方式 B — 用户手动操作（给出清晰指引）：
-1. 打开 `https://github.com/<username>/<repo-name>/settings/pages`
-2. Source 选择 "Deploy from a branch"
-3. Branch 选择 `main`, 目录选择 `/ (root)`
-4. 点击 Save
-
-### 步骤 6：等待部署
-
-GitHub Pages 部署通常需要 1-2 分钟。检查状态：
-```bash
-gh api repos/<username>/<repo-name>/pages
-```
-
-### 步骤 7：获取最终 URL
-
-部署完成后，页面地址为：`https://<username>.github.io/<repo-name>/`
-
-## 常见问题
-
-### push 超时或失败
-
-- 检查代理是否运行（国内环境常见问题）
-- 如使用代理：`git config --local http.proxy http://127.0.0.1:7890`
-- 如不使用代理：`git config --local --unset http.proxy`
-
-### 页面 404
-
-- 确认仓库 settings > Pages 中 Branch 选择了正确的分支
-- 确认 index.html 在仓库根目录（不是子目录）
-- 等待 1-2 分钟后刷新
-
-### CNAME 自定义域名
-
-如果用户不使用自定义域名，不需要 CNAME 文件。如果已存在 CNAME 文件，删除它即可使用默认 `github.io` 域名。
+使用 Settings → Pages 返回的地址；若使用 CLI，可只读运行 `gh api repos/OWNER/REPO/pages --jq '{status,html_url}'`。待构建结束后打开真实地址，核对标题、样式、图片、主按钮与手机布局。构建失败或 3 分钟内仍不可访问就停止轮询，给出本地成品与待确认的问题。不要把预计网址写成已验证地址。

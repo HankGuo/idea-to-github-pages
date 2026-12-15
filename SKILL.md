@@ -1,24 +1,15 @@
 ---
 name: idea-to-github-pages
 description: |
-  零基础→网页→链接。用户说「帮我做个网页」，Agent 像朋友聊天一样问几个问题，自动生成页面，自动在浏览器预览，自动变成别人能点开的链接。用户全程只需要打字回答+在浏览器点确认。不需要任何技术知识。
+  零基础→网页→链接。用户说「帮我做个网页」，Agent 像朋友聊天一样问几个问题，自动生成页面，自动在浏览器预览，先本地检查，确认后再公开。用户全程只需要打字回答+在浏览器点确认。不需要任何技术知识。
   触发词：帮我做一个网页、帮我做个页面、帮我做个网站、帮我搞个主页。
-  agent_created: true
 ---
 
 # Idea to GitHub Pages — 零基础到链接
 
-## 核心原则
+## 先处理用户目的
 
-用户只会用浏览器和微信。他不知道什么是代码、终端、命令行。
-
-**你的工作：** 所有技术操作在后台自动完成。用户只需要做三件事：打字回答你、在浏览器里点「授权」、点开你给的链接。
-
-**禁止对用户说这些词：** GitHub、终端、命令行、仓库、部署、提交、推送、CLI、token、Pages、git、npm、brew。
-
-**应该说：** 「变成链接」「在浏览器里确认一下」「给链接起个名」「搞定，发给大家就行」。
-
----
+只在用户希望生成静态页面并预览或发布到 GitHub Pages 时使用。需要账号、收集敏感资料、后台交易或托管商业 SaaS 时，先说明平台限制，不能用纯静态页面冒充完成服务。用户只要本地预览时，到预览为止。用大白话说明谁能看到什么；不要隐瞒托管平台、费用或公开范围。
 
 ## 触发条件
 
@@ -74,7 +65,7 @@ description: |
 
 ### Q6 — 有现成的图吗
 
-「你有现成的照片、logo、或者写好的文字吗？有的话发给我，没有我帮你编。」
+「你有现成的照片、logo、或者写好的文字吗？有的话发给我，没有就用清晰标注的占位示例，不编造客户或业绩。」
 
 ### 确认
 
@@ -121,183 +112,10 @@ description: |
 
 ---
 
-## 阶段 5：变成链接
+## 阶段 5：离线检查，再确认公开范围
 
-**不要搞 localhost 预览。** 页面生成好了直接部署。用户拿到链接在浏览器里看到效果，不满意再回来改。
-
-**以下全部在后台自动完成。不对用户提任何技术词汇。**
-
-### 5.1 安装必需工具（自动）
-
-**检查 git：**
-```bash
-which git
-```
-未安装时：
-- macOS：`xcode-select --install 2>/dev/null` 或 git 随 Xcode CLI 自动安装
-- Windows：`winget install Git.Git`
-- Linux：`sudo apt install git -y` 或 `sudo dnf install git -y`
-
-**检查 gh CLI：**
-
-```bash
-which gh
-```
-
-如果已安装 → 跳过。
-
-如果未安装 → **根据操作系统自动选择安装方式**：
-
-**macOS:**
-```bash
-# 尝试 1: brew (如果装了的话很快)
-if brew install gh 2>/dev/null; then
-  echo "gh installed via brew"
-# 尝试 2: 下载官方 pkg 安装包
-else
-  curl -fsSL https://cli.github.com/packages/mac/gh_latest_macOS_amd64.pkg -o /tmp/gh.pkg
-  sudo installer -pkg /tmp/gh.pkg -target /
-fi
-```
-如果 sudo 需要密码 → 告诉用户：「我需要装一个小工具，系统会弹出一个密码框，输入你电脑的开机密码就行。我帮你打开下载页面。」然后用 `open https://github.com/cli/cli/releases/latest` 让用户自己下载安装包双击安装。
-
-**Windows:**
-```powershell
-winget install --id GitHub.cli
-```
-如果 winget 不可用 → 「帮我打开这个下载页面：https://github.com/cli/cli/releases/latest 你下载 Windows 版，双击安装就行。装好告诉我。」
-
-**Linux (Debian/Ubuntu):**
-```bash
-(type -p wget >/dev/null || sudo apt-get install wget -y) \
-&& sudo mkdir -p -m 755 /etc/apt/keyrings \
-&& wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
-&& echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
-&& sudo apt update \
-&& sudo apt install gh -y
-```
-
-**Linux (Fedora/RHEL):**
-```bash
-sudo dnf install gh -y
-```
-
-如果自动安装失败 → **引导用户到官网下载页**：用 `open` / `start` / `xdg-open` 打开 `https://github.com/cli/cli/releases/latest`，告诉用户：「我需要装一个小工具，帮你打开了下载页面——选你电脑对应的版本下载安装就行。装好之后告诉我。」
-
-### 5.2 检查登录
-
-```bash
-gh auth status 2>&1
-```
-
-已登录 → 跳过。
-
-未登录 → **用浏览器 OAuth，不需要用户碰终端：**
-
-```
-我需要你在浏览器里确认一下身份，我帮你打开网页。
-```
-
-然后执行：
-```bash
-gh auth login --web --hostname github.com
-```
-这会自动打开浏览器。用户只需在浏览器里点「Authorize」。之后检查 `gh auth status` 确认登录成功。
-
-**如果浏览器 OAuth 失败**（比如在无桌面环境）：降级为 token 模式。引导用户：
-
-1. 用 `open https://github.com/settings/tokens/new?scopes=repo&description=Page+Deploy` 打开 token 创建页面
-2. 告诉用户：「帮你在浏览器里打开了页面。点最下面的『Generate token』，把生成的那串字符复制发给我就行。」
-3. 拿到 token 后回传：`echo "<token>" | gh auth login --with-token`
-
-### 5.3 获取 GitHub 用户名
-
-```bash
-gh api user --jq '.login'
-```
-
-### 5.4 给链接起名
-
-「给你的链接起个简单的英文名？比如你的店叫『阳光花坊』，英文就叫 `sunny-flowers`。这个会出现在最终链接里。」
-
-### 5.5 后台执行（全自动）
-
-```bash
-git init
-git add .
-git commit -m "Initial page"
-
-gh repo create <repo-name> --public --source=. --remote=origin --push
-
-gh api repos/<username>/<repo-name>/pages -X POST \
-  -f "source[branch]=main" -f "source[path]=/"
-```
-
-如果 `gh repo create --push` 失败（如已有 remote）：
-```bash
-git remote add origin https://github.com/<username>/<repo-name>.git 2>/dev/null
-git remote set-url origin https://github.com/<username>/<repo-name>.git
-git branch -M main
-git push -u origin main
-```
-
-### 5.6 等待部署
-
-```bash
-# 轮询检查，最多等 3 分钟
-for i in $(seq 1 18); do
-  status=$(gh api repos/<username>/<repo-name>/pages --jq '.status' 2>/dev/null)
-  if [ "$status" = "built" ]; then break; fi
-  sleep 10
-done
-```
-
-### 5.7 告诉用户
-
-「好了！你的页面可以看了：
-
-**https://[用户名].github.io/[仓库名]/**
-
-把这个链接发给别人，他们在自己的手机、电脑上都能打开。刚发可能要等一两分钟才能看到。」
-
----
-
-## 阶段 6：后续修改
-
-「好了，先看看效果。想改什么直接跟我说，比如『把标题改大一点』『换个颜色』，我帮你更新，链接不变。」
-
----
-
-## 故障处理
-
-### 自动安装 gh 失败
-
-不要放弃。降级为引导用户手动安装：
-
-「我需要装一个小工具，帮你打开了下载页面。选你电脑的版本，下载安装就行——跟装普通软件一样。装好之后告诉我。」
-
-用 `open https://cli.github.com` 打开官网。
-
-### 浏览器 OAuth 登录失败
-
-降级为 token 模式（见 5.2）。
-
-### 链接打不开
-
-后台自动重试部署状态检查。不要跟用户说「你检查一下 GitHub Pages 设置」——自己去检查。如果确实有问题，后台修复。
-
-### 网络超时
-
-国内用户可能连不上 GitHub。检查 `curl --connect-timeout 5 https://github.com`。如果超时，检查是否有代理。不要跟用户提「代理」「翻墙」等词——直接说「网络不太稳定，等一会儿我再试。」
-
----
-
-## 文件结构
-
-```
-idea-to-github-pages/
-├── SKILL.md
-└── references/
-    ├── design-rules.md
-    └── github-pages-deploy.md
-```
+1. 把成品放进独立的站点目录，默认使用相对路径。请不要在站点中保存凭据、对话或私人原件。以计划中的项目名运行仓库的 `python3 scripts/pages.py SITE --project REPO --out REVIEW`，REVIEW 必须是站点外的新目录。检查报告和文件清单只留在本机。
+2. 若状态为 `blocked`，按提示修复，新建报告目录再检查。若为 `review`，按 [本地预览及上线说明](references/github-pages-deploy.md) 检查桌面和手机、主要按钮、静态资源及动态引用。动态加载的文件通过重复的 `--include` 显式加入；不要为了让错误消失就放行不明域名。
+3. 汇总目标 GitHub 账号、项目名、预计网址、文件范围及外部服务；明确说明仓库里的源文件也可能公开。只在用户明确要求公开这些文件后继续。只处理准备好的 `REVIEW/preview/REPO/`，不要上传上层目录或自动修改现有仓库身份。
+4. 按参考文档完成授权和发布。不要索取登录凭据、验证码或访问令牌。无法认证、需要更改公开范围、目标存在但归属不明时停下，交付本地预览。
+5. 以 GitHub 返回的实际网址打开验证，而不是只等构建成功。报告真实状态。后续修改也要重新预检，核对差异和目标，不要强推。
